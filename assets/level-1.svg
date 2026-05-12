@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" role="img" aria-label="县令体验卡羊帝">
+  <rect width="260" height="260" fill="#fffaf0"/>
+  <g fill="none" stroke="#2d2421" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M55 218c14-50 41-76 75-76s61 26 75 76z" fill="#83c79c"/>
+    <path d="M83 174c-14-31-4-59 23-73 18-9 49-9 67 0 27 14 37 42 23 73" fill="#ffdec9"/>
+    <path d="M72 108c5-29 29-50 59-50s55 20 62 49c-22-8-37-8-49 1-19 14-44 14-72 0z" fill="#fff"/>
+    <path d="M81 79l-19-21 29-14 17 23M180 79l19-21-29-14-17 23" fill="#b7afa8"/>
+    <path d="M93 50h74l-11 31h-52z" fill="#f4c84a"/>
+    <path d="M93 50l18-20 20 20 17-19 19 19" fill="#f4c84a"/>
+    <circle cx="105" cy="63" r="6" fill="#35a36b"/>
+    <circle cx="130" cy="61" r="7" fill="#ef3d3d"/>
+    <circle cx="156" cy="63" r="6" fill="#5859e8"/>
+    <circle cx="111" cy="126" r="7" fill="#2d2421"/>
+    <circle cx="149" cy="126" r="7" fill="#2d2421"/>
+    <path d="M118 150c8 6 17 6 25 0"/>
+    <path d="M84 174l-30 20M176 174l30 20"/>
+  </g>
+  <path d="M94 214h72v22H94z" fill="#f4c84a" stroke="#2d2421" stroke-width="7" stroke-linejoin="round"/>
+</svg>

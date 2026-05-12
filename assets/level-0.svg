@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" role="img" aria-label="冷宫临时工羊帝">
+  <rect width="260" height="260" fill="#fffaf0"/>
+  <g fill="none" stroke="#2d2421" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M57 216c14-48 40-73 73-73s59 25 73 73z" fill="#9bb2c2"/>
+    <path d="M83 173c-14-30-5-58 22-71 18-9 48-9 66 0 27 13 36 41 22 71" fill="#ffdec9"/>
+    <path d="M74 108c5-28 28-49 57-49 30 0 54 19 61 48-22-8-36-8-48 1-18 13-43 13-70 0z" fill="#fff"/>
+    <path d="M82 78l-19-21 28-14 16 22M178 78l19-21-28-14-16 22" fill="#b7afa8"/>
+    <path d="M98 52h64l-10 28h-44z" fill="#d6d1c7"/>
+    <path d="M98 52l16-18 18 18 15-17 15 17" fill="#d6d1c7"/>
+    <circle cx="111" cy="126" r="7" fill="#2d2421"/>
+    <circle cx="149" cy="126" r="7" fill="#2d2421"/>
+    <path d="M120 148c7 4 15 4 22 0"/>
+    <path d="M83 173l-28 18M177 173l28 18"/>
+    <path d="M102 216l-11 28M158 216l11 28"/>
+  </g>
+  <g fill="#7f8f9c" stroke="#2d2421" stroke-width="6" stroke-linejoin="round">
+    <path d="M75 39h110v28H75z"/>
+    <path d="M90 67h80v15H90z"/>
+  </g>
+</svg>

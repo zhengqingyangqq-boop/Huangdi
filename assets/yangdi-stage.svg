@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 360" role="img" aria-label="羊帝坐在龙椅上">
+  <rect width="420" height="360" fill="#fff5df"/>
+  <g fill="none" stroke="#2d2421" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M66 312h288" />
+    <path d="M72 292c0-105 0-168 39-205 28-27 65-42 99-42s71 15 99 42c39 37 39 100 39 205" fill="#ffbd4a"/>
+    <path d="M120 294h180V118H120z" fill="#ad5a57"/>
+    <path d="M95 135c30-36 74-57 115-57s85 21 115 57" />
+    <path d="M88 178c-24 15-35 34-35 58 0 35 25 58 61 58" fill="#ffbd4a"/>
+    <path d="M332 178c24 15 35 34 35 58 0 35-25 58-61 58" fill="#ffbd4a"/>
+    <path d="M96 190v108M324 190v108" />
+    <path d="M84 300h252v36H84z" fill="#ffbd4a"/>
+    <path d="M154 306c12-58 31-90 56-90s44 32 56 90z" fill="#ef3d3d"/>
+    <path d="M143 214c-19-38-8-77 25-94 23-12 61-12 84 0 33 17 44 56 25 94" fill="#ffdec9"/>
+    <path d="M120 132c8-44 44-74 91-74 45 0 81 29 90 72-30-10-54-8-73 8-26 20-63 18-108-6z" fill="#fff"/>
+    <path d="M132 102l-26-27 40-19 22 32M286 102l26-27-40-19-22 32" fill="#b7afa8"/>
+    <path d="M144 54h132l-20 58h-92z" fill="#ffbd4a"/>
+    <path d="M144 54l31-34 36 34 29-36 36 36" fill="#ffbd4a"/>
+    <circle cx="165" cy="79" r="10" fill="#38a169"/>
+    <circle cx="210" cy="72" r="12" fill="#ef3d3d"/>
+    <circle cx="256" cy="79" r="10" fill="#5859e8"/>
+    <circle cx="183" cy="166" r="11" fill="#2d2421"/>
+    <circle cx="238" cy="166" r="11" fill="#2d2421"/>
+    <path d="M185 203c20 16 46 16 66 0" />
+    <circle cx="157" cy="188" r="18" fill="#ff958d" stroke="none"/>
+    <circle cx="265" cy="188" r="18" fill="#ff958d" stroke="none"/>
+    <path d="M143 216l-57 36M277 216l57 36"/>
+    <path d="M181 303l-18 39M239 303l18 39"/>
+  </g>
+  <g fill="#fff5df" stroke="#2d2421" stroke-width="7" stroke-linejoin="round">
+    <path d="M63 56l17 10-17 10-10 17-10-17-17-10 17-10 10-17z"/>
+    <path d="M350 46l14 8-14 8-8 14-8-14-14-8 14-8 8-14z"/>
+    <path d="M353 118h41v24h-41z"/>
+  </g>
+</svg>

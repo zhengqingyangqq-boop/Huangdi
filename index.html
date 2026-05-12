@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f0df">
+  <title>你适不适合当皇帝？</title>
+  <style>
+    :root {
+      --paper: #f7f0df;
+      --paper-2: #efe1c2;
+      --paper-3: #fffaf0;
+      --ink: #080808;
+      --muted: #615a4e;
+      --red: #ef3d3d;
+      --red-2: #ffe1df;
+      --gold: #ffbd4a;
+      --gold-2: #fff0bf;
+      --jade: #38a169;
+      --jade-2: #dff6e7;
+      --blue: #5859e8;
+      --blue-2: #e0efff;
+      --violet: #7b61ff;
+      --violet-2: #e9e3ff;
+      --white: #fffdf4;
+      --shadow: 8px 8px 0 rgba(45, 36, 33, .94);
+      --shadow-soft: 4px 4px 0 rgba(45, 36, 33, .86);
+      --radius: 8px;
+      --font: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: var(--font);
+    }
+
+    body {
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    button {
+      border: 0;
+      color: inherit;
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(255, 189, 74, .13) 25%, transparent 25%) 0 0 / 30px 30px,
+        linear-gradient(225deg, rgba(239, 61, 61, .08) 25%, transparent 25%) 0 0 / 30px 30px,
+        var(--paper);
+    }
+
+    .app::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .28;
+      background-image:
+        linear-gradient(rgba(197, 58, 44, .18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(197, 58, 44, .14) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(12px);
+      transition: opacity .22s ease, transform .26s ease, visibility .22s ease;
+      z-index: 1;
+    }
+
+    .page.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      z-index: 2;
+    }
+
+    .scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: max(18px, env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+    }
+
+    .shell {
+      width: min(100%, 560px);
+      margin: 0 auto;
+    }
+
+    .top-actions,
+    .q-row,
+    .result-actions,
+    .secondary-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .top-actions {
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .badge,
+    .ghost-btn,
+    .soft-btn,
+    .footer-btn,
+    .primary-btn,
+    .option {
+      cursor: pointer;
+      transition: transform .14s ease, box-shadow .14s ease, opacity .14s ease;
+    }
+
+    .badge,
+    .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--white);
+      box-shadow: var(--shadow-soft);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .ghost-btn.off { opacity: .55; }
+
+    .cover-hero,
+    .question-card,
+    .complete-card,
+    .loading-card,
+    .result-card,
+    .section,
+    .report-card,
+    .share-card {
+      border: 3px solid var(--ink);
+      border-radius: 24px 18px 28px 20px;
+      background: rgba(255, 253, 244, .96);
+      box-shadow: var(--shadow);
+    }
+
+    .cover-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 22px 16px 20px;
+      text-align: center;
+      background: #fff7e7;
+    }
+
+    .cover-hero::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 10px;
+      background: repeating-linear-gradient(90deg, var(--red) 0 24px, var(--gold) 24px 48px, var(--jade) 48px 72px, var(--blue) 72px 96px);
+      border-bottom: 3px solid var(--ink);
+    }
+
+    .sticker {
+      position: absolute;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--gold-2);
+      box-shadow: var(--shadow-soft);
+      font-size: 12px;
+      font-weight: 900;
+      animation: floaty 3s ease-in-out infinite;
+    }
+
+    .sticker.one { left: 14px; top: 28px; rotate: -4deg; }
+    .sticker.two { right: 14px; top: 58px; background: var(--jade-2); rotate: 5deg; animation-delay: .35s; }
+
+    @keyframes floaty {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -6px; }
+    }
+
+    .hero-img-btn {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: min(330px, 86vw);
+      margin: 10px auto 4px;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .hero-img,
+    .result-img,
+    .loading-img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      filter: drop-shadow(7px 7px 0 rgba(8, 8, 8, .82));
+    }
+
+    .hero-img {
+      width: min(320px, 82vw);
+      animation: bob 3.1s ease-in-out infinite;
+      transform-origin: 50% 85%;
+      border-radius: 0;
+      filter: drop-shadow(8px 8px 0 rgba(45, 36, 33, .82));
+    }
+
+    .hero-img-btn:active .hero-img { transform: scale(.96) translateY(4px); }
+
+    @keyframes bob {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -7px; }
+    }
+
+    .title {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      font-size: 42px;
+      line-height: 1.05;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .title span {
+      text-decoration: underline;
+      text-decoration-color: var(--gold);
+      text-decoration-thickness: 10px;
+      text-underline-offset: -5px;
+    }
+
+    .subtitle {
+      position: relative;
+      z-index: 1;
+      max-width: 360px;
+      margin: 10px auto 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+      font-weight: 700;
+    }
+
+    .intro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .mini-card {
+      min-height: 94px;
+      padding: 12px 8px;
+      border: 2px solid var(--ink);
+      border-radius: 20px 16px 22px 18px;
+      background: var(--red-2);
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .mini-card:nth-child(2) { background: var(--jade-2); }
+    .mini-card:nth-child(3) { background: var(--blue-2); }
+
+    .mini-ico {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--white);
+      font-weight: 900;
+    }
+
+    .mini-card b {
+      display: block;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .mini-card small {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 58px;
+      padding: 15px 18px;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      background: var(--gold);
+      color: var(--ink);
+      box-shadow: 6px 6px 0 rgba(45, 36, 33, .92);
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .primary-btn::after { content: "  ↗"; font-size: .85em; }
+
+    .ready-note {
+      margin: 4px 0 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .soft-btn {
+      flex: 1;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--white);
+      box-shadow: var(--shadow-soft);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .question-header {
+      flex-shrink: 0;
+      padding: max(16px, env(safe-area-inset-top)) 16px 13px;
+      border-bottom: 2px solid var(--ink);
+      background: rgba(247, 240, 223, .95);
+      backdrop-filter: blur(10px);
+    }
+
+    .q-row { margin-bottom: 11px; }
+
+    .q-num {
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .q-pill {
+      padding: 7px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .progress-track {
+      position: relative;
+      height: 17px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--white);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: repeating-linear-gradient(90deg, var(--ink) 0 12px, #343434 12px 18px);
+      transition: width .34s ease;
+    }
+
+    .runner {
+      position: absolute;
+      top: -12px;
+      left: 0;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      transform: translateX(-50%);
+      transition: left .34s ease;
+    }
+
+    .runner::before {
+      content: "印";
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      background: var(--red);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 2px 2px 0 var(--white);
+    }
+
+    .dots {
+      display: flex;
+      gap: 4px;
+      margin-top: 11px;
+      overflow: hidden;
+    }
+
+    .dot {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(8, 8, 8, .16);
+    }
+
+    .dot.done { background: var(--jade); }
+    .dot.current { background: var(--ink); }
+
+    .question-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 13px 16px 16px;
+    }
+
+    .question-card {
+      width: min(100%, 560px);
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    .question-card.bump {
+      animation: bump .28s ease both;
+    }
+
+    @keyframes bump {
+      0% { transform: rotate(0) scale(1); }
+      45% { transform: rotate(-.7deg) scale(1.012); }
+      100% { transform: rotate(0) scale(1); }
+    }
+
+    .question-title {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.35;
+      font-weight: 900;
+    }
+
+    .question-hint {
+      min-height: 24px;
+      margin: 10px 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      font-weight: 700;
+    }
+
+    .options {
+      display: grid;
+      gap: 11px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 58px;
+      padding: 12px 14px;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--white);
+      box-shadow: 3px 3px 0 rgba(8, 8, 8, .76);
+      animation: optionIn .24s both;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .option:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 rgba(45, 36, 33, .78);
+    }
+
+    .option::after {
+      content: "咩";
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 900;
+      opacity: 0;
+      transform: translateY(-50%) scale(.4) rotate(-16deg);
+      transition: opacity .18s ease, transform .22s ease;
+    }
+
+    .option.selected {
+      background: var(--gold-2);
+      color: var(--ink);
+      transform: translate(-2px, -2px) rotate(-.2deg);
+      box-shadow: 6px 6px 0 var(--red);
+    }
+
+    .option.selected::after {
+      opacity: 1;
+      transform: translateY(-50%) scale(1) rotate(8deg);
+    }
+
+    .option-index {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--ink);
+      font-weight: 900;
+    }
+
+    .option-text {
+      flex: 1;
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.45;
+      font-weight: 800;
+    }
+
+    @keyframes optionIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .footer {
+      display: flex;
+      flex-shrink: 0;
+      gap: 10px;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 2px solid var(--ink);
+      background: rgba(247, 240, 223, .95);
+      backdrop-filter: blur(10px);
+    }
+
+    .footer-btn {
+      flex: 1;
+      min-height: 50px;
+      padding: 12px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--white);
+      box-shadow: var(--shadow-soft);
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .footer-btn.next {
+      background: var(--gold);
+      color: var(--ink);
+      box-shadow: 4px 4px 0 rgba(45, 36, 33, .86), inset 0 2px 0 rgba(255, 255, 255, .7);
+    }
+
+    .footer-btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .center-page {
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .complete-card,
+    .loading-card,
+    .share-card {
+      width: min(100%, 390px);
+      padding: 24px 18px;
+    }
+
+    .complete-icon {
+      display: grid;
+      place-items: center;
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 12px;
+      border: 3px solid var(--ink);
+      border-radius: 24px 18px 28px 20px;
+      background: var(--gold);
+      box-shadow: var(--shadow-soft);
+      font-size: 48px;
+      font-weight: 900;
+    }
+
+    .complete-card h2,
+    .loading-card h2 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.25;
+      font-weight: 900;
+    }
+
+    .complete-card p,
+    .loading-card p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-weight: 700;
+    }
+
+    .loading-img {
+      width: 110px;
+      margin: 0 auto 10px;
+      animation: roll 1.5s ease-in-out infinite;
+    }
+
+    @keyframes roll {
+      0%, 100% { transform: rotate(-5deg) translateY(0); }
+      50% { transform: rotate(7deg) translateY(-5px); }
+    }
+
+    .load-line,
+    .bar {
+      width: 100%;
+      height: 15px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--white);
+      overflow: hidden;
+    }
+
+    .load-fill,
+    .bar-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: repeating-linear-gradient(90deg, var(--ink) 0 10px, #343434 10px 16px);
+      transition: width .24s ease;
+    }
+
+    .load-pct {
+      margin-top: 10px;
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    .result-scroll {
+      padding-top: max(16px, env(safe-area-inset-top));
+    }
+
+    .result-card {
+      padding: 20px 16px;
+      text-align: center;
+    }
+
+    .result-avatar {
+      display: grid;
+      place-items: center;
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 12px;
+      border: 3px solid var(--ink);
+      border-radius: 26px 20px 30px 22px;
+      background: var(--white);
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .result-img {
+      width: 146px;
+      filter: none;
+    }
+
+    .result-card.reveal-pop {
+      animation: resultPop .58s cubic-bezier(.2, .9, .2, 1.2) both;
+    }
+
+    @keyframes resultPop {
+      0% { transform: translateY(14px) scale(.96) rotate(-.6deg); }
+      70% { transform: translateY(-4px) scale(1.015) rotate(.4deg); }
+      100% { transform: translateY(0) scale(1) rotate(0); }
+    }
+
+    .result-name {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1.16;
+      font-weight: 900;
+    }
+
+    .result-tag {
+      margin: 8px 0 18px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-weight: 800;
+    }
+
+    .score-ring {
+      position: relative;
+      width: 188px;
+      height: 188px;
+      margin: 0 auto 18px;
+    }
+
+    .score-ring svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .score-ring circle {
+      fill: none;
+      stroke-width: 15;
+      stroke-linecap: round;
+    }
+
+    .score-bg { stroke: var(--paper-2); }
+    .score-fg {
+      stroke: var(--red);
+      stroke-dasharray: 502;
+      stroke-dashoffset: 502;
+      transition: stroke-dashoffset 1.2s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    .score-text {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+    }
+
+    .score-text b {
+      font-size: 42px;
+      font-weight: 900;
+    }
+
+    .score-text span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .section {
+      margin-top: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .section h3 {
+      margin: 0 0 13px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .dim { margin-bottom: 13px; }
+    .dim:last-child { margin-bottom: 0; }
+
+    .dim-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .bar { height: 13px; }
+
+    .advice-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .advice {
+      padding: 12px;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--paper-3);
+      box-shadow: 3px 3px 0 rgba(8, 8, 8, .72);
+      text-align: left;
+    }
+
+    .advice b {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 900;
+    }
+
+    .advice p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+      font-weight: 700;
+    }
+
+    .result-actions {
+      margin: 14px 0 4px;
+      flex-wrap: wrap;
+    }
+
+    .result-actions .soft-btn {
+      min-width: 138px;
+    }
+
+    .report-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .report-head h2 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 900;
+    }
+
+    .report-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .report-card {
+      padding: 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .report-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .report-title {
+      font-size: 17px;
+      line-height: 1.35;
+      font-weight: 900;
+    }
+
+    .report-time,
+    .empty {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      font-weight: 700;
+    }
+
+    .report-score {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--gold);
+      font-weight: 900;
+    }
+
+    .share-popup {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(8, 8, 8, .35);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .18s ease, visibility .18s ease;
+    }
+
+    .share-popup.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .share-card {
+      text-align: left;
+      transform: translateY(12px);
+      transition: transform .22s ease;
+    }
+
+    .share-popup.active .share-card { transform: translateY(0); }
+
+    .share-card h3 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .share-text {
+      min-height: 94px;
+      padding: 12px;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--paper-3);
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      font-weight: 800;
+    }
+
+    .share-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      z-index: 60;
+      max-width: calc(100vw - 40px);
+      padding: 10px 14px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--white);
+      box-shadow: var(--shadow-soft);
+      font-size: 14px;
+      font-weight: 900;
+      opacity: 0;
+      transform: translate(-50%, 12px);
+      transition: opacity .18s ease, transform .18s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .ink-pop {
+      position: fixed;
+      z-index: 70;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--ink);
+      pointer-events: none;
+      animation: inkPop .48s ease-out forwards;
+    }
+
+    .blessing-pop {
+      position: fixed;
+      z-index: 72;
+      padding: 7px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--gold);
+      color: var(--ink);
+      box-shadow: var(--shadow-soft);
+      font-size: 13px;
+      font-weight: 900;
+      pointer-events: none;
+      animation: blessingFloat .78s ease-out forwards;
+    }
+
+    @keyframes blessingFloat {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(.74) rotate(-5deg); }
+      20% { opacity: 1; transform: translate(-50%, 0) scale(1) rotate(3deg); }
+      100% { opacity: 0; transform: translate(-50%, -52px) scale(.92) rotate(-6deg); }
+    }
+
+    .confetti {
+      position: fixed;
+      z-index: 71;
+      width: 12px;
+      height: 18px;
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      pointer-events: none;
+      animation: confettiFall .9s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translate(-50%, -50%) rotate(0) scale(.7); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1); }
+    }
+
+    @keyframes inkPop {
+      0% { opacity: .95; transform: translate(-50%, -50%) scale(.35); }
+      60% { opacity: .75; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.15); }
+    }
+
+    .ghost-btn:active,
+    .soft-btn:active,
+    .primary-btn:active,
+    .footer-btn:active,
+    .option:active {
+      transform: scale(.98);
+    }
+
+    .ghost-btn:focus-visible,
+    .soft-btn:focus-visible,
+    .primary-btn:focus-visible,
+    .footer-btn:focus-visible,
+    .option:focus-visible {
+      outline: 4px solid var(--blue);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 380px) {
+      .title { font-size: 36px; }
+      .question-title { font-size: 21px; }
+      .intro-grid { grid-template-columns: 1fr; }
+      .result-name { font-size: 28px; }
+    }
+
+    @media (min-width: 760px) {
+      .scroll { padding-top: 28px; }
+      .title { font-size: 56px; }
+      .subtitle { font-size: 16px; }
+      .question-title { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="page active" id="coverPage">
+      <div class="scroll">
+        <div class="shell">
+          <div class="top-actions">
+            <span class="badge">御前测试局</span>
+            <button class="ghost-btn" id="soundBtn" type="button" aria-pressed="true">音效 开</button>
+          </div>
+
+          <div class="cover-hero">
+            <span class="sticker one">12题开阅</span>
+            <span class="sticker two">民心很忙</span>
+            <button class="hero-img-btn" id="heroBtn" type="button" aria-label="戳戳羊帝">
+              <img class="hero-img" id="heroImg" src="assets/yangdi-stage.svg" alt="">
+            </button>
+            <h1 class="title">你适不适合<br><span>当皇帝？</span></h1>
+            <p class="subtitle">批奏折、稳朝堂、哄百姓、躲背刺。看看这把龙椅和你的八字合不合。</p>
+          </div>
+
+          <div class="intro-grid">
+            <div class="mini-card">
+              <span class="mini-ico">策</span>
+              <b>五维判定</b>
+              <small>决断、民心、权谋、勤政、克制</small>
+            </div>
+            <div class="mini-card">
+              <span class="mini-ico">印</span>
+              <b>自动存档</b>
+              <small>最多保留最近 12 份御批结果</small>
+            </div>
+            <div class="mini-card">
+              <span class="mini-ico">笑</span>
+              <b>隐藏结局</b>
+              <small>太会盘算的人会被单独拎出来</small>
+            </div>
+          </div>
+
+          <p class="ready-note" id="readyNote">页面正在装载御前题库...</p>
+          <button class="primary-btn" id="startBtn" type="button" onclick="return startQuizFromButton(event)">开阅，朕要登基</button>
+          <div class="secondary-row">
+            <button class="soft-btn" id="historyBtn" type="button" onclick="return openReportsFromButton(event)">看旧圣旨</button>
+            <button class="soft-btn" id="sampleShareBtn" type="button" onclick="return openShareFromButton(event)">先看分享</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="questionPage">
+      <header class="question-header">
+        <div class="shell">
+          <div class="q-row">
+            <div class="q-num" id="qNum">01 / 12</div>
+            <div class="q-pill" id="qPill">决断力</div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+            <div class="runner" id="runner"></div>
+          </div>
+          <div class="dots" id="dots"></div>
+        </div>
+      </header>
+
+      <div class="question-body">
+        <article class="question-card">
+          <h2 class="question-title" id="questionText"></h2>
+          <p class="question-hint" id="questionHint"></p>
+          <div class="options" id="options"></div>
+        </article>
+      </div>
+
+      <footer class="footer">
+        <button class="footer-btn" id="prevBtn" type="button">上一题</button>
+        <button class="footer-btn next" id="nextBtn" type="button" disabled>下一题</button>
+      </footer>
+    </section>
+
+    <section class="page center-page" id="completePage">
+      <div class="complete-card">
+        <div class="complete-icon">旨</div>
+        <h2>奏折批完了</h2>
+        <p>御前大数据正在核对你的龙气、算盘声和早朝出勤率。</p>
+        <button class="primary-btn" id="viewResultBtn" type="button">宣读圣旨</button>
+      </div>
+    </section>
+
+    <section class="page center-page" id="loadingPage">
+      <div class="loading-card">
+        <img class="loading-img" src="assets/emperor-loading.svg" alt="">
+        <h2>正在验明正身</h2>
+        <p id="loadingText">翻阅你的御前档案...</p>
+        <div class="load-line"><div class="load-fill" id="loadingFill"></div></div>
+        <div class="load-pct" id="loadingPct">0%</div>
+      </div>
+    </section>
+
+    <section class="page" id="resultPage">
+      <div class="scroll result-scroll">
+        <div class="shell">
+          <article class="result-card">
+            <div class="result-avatar">
+              <img class="result-img" id="resultImg" src="assets/level-0.svg" alt="">
+            </div>
+            <h2 class="result-name" id="resultName">冷宫临时工</h2>
+            <p class="result-tag" id="resultTag"></p>
+
+            <div class="score-ring">
+              <svg viewBox="0 0 188 188" aria-hidden="true">
+                <circle class="score-bg" cx="94" cy="94" r="80"></circle>
+                <circle class="score-fg" id="scoreRing" cx="94" cy="94" r="80"></circle>
+              </svg>
+              <div class="score-text">
+                <b id="scoreText">0%</b>
+                <span>皇帝适配度</span>
+              </div>
+            </div>
+          </article>
+
+          <section class="section">
+            <h3>五维御批</h3>
+            <div id="dimList"></div>
+          </section>
+
+          <section class="section">
+            <h3>御前建议</h3>
+            <div class="advice-list" id="adviceList"></div>
+          </section>
+
+          <div class="result-actions">
+            <button class="soft-btn" id="restartBtn" type="button">重新登基</button>
+            <button class="soft-btn" id="historyBtn2" type="button">历史圣旨</button>
+            <button class="soft-btn" id="shareBtn" type="button">昭告天下</button>
+            <button class="soft-btn" id="resultBackBtn" type="button">回到宫门</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="reportPage">
+      <div class="scroll">
+        <div class="shell">
+          <div class="report-head">
+            <h2>历史圣旨</h2>
+            <button class="ghost-btn" id="reportBackBtn" type="button">回宫门</button>
+          </div>
+          <div class="report-list" id="reportList"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="share-popup" id="sharePopup" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+      <div class="share-card">
+        <h3 id="shareTitle">昭告天下</h3>
+        <div class="share-text" id="shareText"></div>
+        <div class="share-buttons">
+          <button class="soft-btn" id="shareNativeBtn" type="button">分享</button>
+          <button class="soft-btn" id="copyBtn" type="button">复制</button>
+          <button class="soft-btn" id="closeShareBtn" type="button">收回圣旨</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const DIMENSIONS = {
+      decision: { label: "决断力", color: "#c53a2c" },
+      people: { label: "民心值", color: "#38a169" },
+      cunning: { label: "权谋感", color: "#7b61ff" },
+      diligence: { label: "勤政度", color: "#2f80ed" },
+      restraint: { label: "享乐克制", color: "#f5c542" }
+    };
+
+    const QUESTION_COUNT = 12;
+
+    const QUESTIONS = [
+      {
+        type: "decision",
+        text: "早朝第一天，三位大臣吵成一锅粥，你怎么拍板？",
+        hint: "龙椅刚坐热，锅已经开了。",
+        options: [
+          { text: "让他们继续吵，朕先看看谁嗓门大", score: 3 },
+          { text: "立刻定一个方向，再留复盘余地", score: 10 },
+          { text: "全部拖到明天，今天不宜动土", score: 0 },
+          { text: "先问清证据，再限时给出决定", score: 7 }
+        ]
+      },
+      {
+        type: "people",
+        text: "京城粮价突然上涨，百姓在城门口排队骂你。",
+        hint: "民心不是弹幕，不能关。",
+        options: [
+          { text: "开仓平价放粮，顺手查囤粮商", score: 10 },
+          { text: "发一篇很长的告示，主打情绪安抚", score: 3 },
+          { text: "先把骂得最大声的人抓来问问", score: 0 },
+          { text: "临时补贴弱户，再追查价格来源", score: 7 }
+        ]
+      },
+      {
+        type: "cunning",
+        text: "丞相和太尉互相弹劾，你闻到一点宫斗味。",
+        hint: "朝堂不是狼人杀，但也差不多。",
+        options: [
+          { text: "表面和稀泥，暗地分别查账查人", score: 10 },
+          { text: "马上偏袒看起来更顺眼的那位", score: 3 },
+          { text: "谁弹劾谁有理，朕主打简单信任", score: 0 },
+          { text: "设一个公开议事局，让双方拿证据", score: 7 }
+        ]
+      },
+      {
+        type: "diligence",
+        text: "御案上堆了 80 份奏折，太监说还能再搬两筐。",
+        hint: "皇帝的待办没有红点上限。",
+        options: [
+          { text: "分类急缓，今天先批影响民生军务的", score: 10 },
+          { text: "批一半就去御花园散步，劳逸结合嘛", score: 3 },
+          { text: "全部交给内阁，朕负责盖章合影", score: 0 },
+          { text: "定时批阅，重要奏折亲自过目", score: 7 }
+        ]
+      },
+      {
+        type: "restraint",
+        text: "西域进贡了会发光的夜明珠，户部说国库有点紧。",
+        hint: "亮的是珠子，黑的是预算表。",
+        options: [
+          { text: "留一颗入库，其余折价补军饷", score: 10 },
+          { text: "先赏玩三天，再想办法解释", score: 3 },
+          { text: "全收进寝宫，国库紧是户部的事", score: 0 },
+          { text: "只办小规模展示，公开登记入库", score: 7 }
+        ]
+      },
+      {
+        type: "decision",
+        text: "边关急报：敌军异动，但情报不完整。",
+        hint: "慢一步可能挨打，快一步可能白花钱。",
+        options: [
+          { text: "先增派斥候并调预备粮草，不贸然开战", score: 10 },
+          { text: "立刻御驾亲征，气势不能输", score: 3 },
+          { text: "等情报齐了再说，反正边关挺远", score: 0 },
+          { text: "召军机议事，限定半日拿出方案", score: 7 }
+        ]
+      },
+      {
+        type: "people",
+        text: "洪水冲毁三县，地方官请求赈灾银。",
+        hint: "这题答不好，史官笔尖会冒火。",
+        options: [
+          { text: "立刻拨粮拨银，派监察防贪腐", score: 10 },
+          { text: "先写一首悯农诗，体现朕很痛心", score: 3 },
+          { text: "让地方自筹，朝廷最近也不容易", score: 0 },
+          { text: "先拨急款，再补完整损失清册", score: 7 }
+        ]
+      },
+      {
+        type: "cunning",
+        text: "有人密报：你最信任的近臣在结交外戚。",
+        hint: "信任归信任，账本归账本。",
+        options: [
+          { text: "装作不知道，悄悄核验人脉和银钱流向", score: 10 },
+          { text: "当场摔杯子，气势先拉满", score: 3 },
+          { text: "密报这种东西，听起来就很累", score: 0 },
+          { text: "换岗观察，避免他继续掌关键事务", score: 7 }
+        ]
+      },
+      {
+        type: "diligence",
+        text: "你连续三天熬夜批折子，第四天早朝还要开。",
+        hint: "勤政也得防止把自己熬成先帝。",
+        options: [
+          { text: "缩短议程，保留核心事项并安排休息", score: 10 },
+          { text: "硬撑上朝，主打一个感动自己", score: 7 },
+          { text: "直接罢朝，朕需要一场深度回笼觉", score: 0 },
+          { text: "让大臣自由发言，朕在帘后补眠", score: 3 }
+        ]
+      },
+      {
+        type: "restraint",
+        text: "新修一座行宫能让你夏天凉快三度。",
+        hint: "三度很诱人，民脂民膏也很烫手。",
+        options: [
+          { text: "暂停大工程，先修水利和道路", score: 10 },
+          { text: "缩小规模，用现有宫殿改造", score: 7 },
+          { text: "修！朕不能输给天气", score: 0 },
+          { text: "先画图过过眼瘾，预算以后再说", score: 3 }
+        ]
+      },
+      {
+        type: "decision",
+        text: "两位能臣都适合主管财政，但互相看不上。",
+        hint: "会用人，比会发火难。",
+        options: [
+          { text: "一正一副，设清晰边界和考核", score: 10 },
+          { text: "谁会说漂亮话就选谁", score: 3 },
+          { text: "都不用，免得朕看着心烦", score: 0 },
+          { text: "分管税收和支出，定期交叉审计", score: 7 }
+        ]
+      },
+      {
+        type: "people",
+        text: "你想推新税法，商户担心被薅秃。",
+        hint: "好政策也要让人听得懂。",
+        options: [
+          { text: "先试点，公开规则和减免边界", score: 10 },
+          { text: "派人解释，但不接受任何意见", score: 3 },
+          { text: "圣旨一下，谁不懂谁反省", score: 0 },
+          { text: "分行业征询，再公布修订版", score: 7 }
+        ]
+      },
+      {
+        type: "cunning",
+        text: "邻国使臣送你一匹名马，还顺便打听军情。",
+        hint: "礼物可以收，嘴不能松。",
+        options: [
+          { text: "礼貌收下入库，反手让鸿胪寺套他话", score: 10 },
+          { text: "一高兴，把边关部署聊成连续剧", score: 0 },
+          { text: "严词拒绝，顺便把气氛搞僵", score: 3 },
+          { text: "只聊风土饮食，关键问题全部打太极", score: 7 }
+        ]
+      },
+      {
+        type: "diligence",
+        text: "地方送来的政绩全是喜报，连稻子都笑得很灿烂。",
+        hint: "太完美的报表，往往需要放大镜。",
+        options: [
+          { text: "派人暗访核验，再决定奖惩", score: 10 },
+          { text: "喜报嘛，当然要立刻赏", score: 0 },
+          { text: "挑几处数字问细节，看他们慌不慌", score: 7 },
+          { text: "先收着，等年终一起看", score: 3 }
+        ]
+      },
+      {
+        type: "restraint",
+        text: "宫里新来了厨子，会做 108 道点心。",
+        hint: "江山和点心，都怕吃太撑。",
+        options: [
+          { text: "定规矩，膳食适量，剩余赏给值守人员", score: 10 },
+          { text: "每天尝十道，朕是在做质量检查", score: 3 },
+          { text: "今晚就摆满 108 道，史官别写", score: 0 },
+          { text: "节庆时再开大宴，平日照旧简餐", score: 7 }
+        ]
+      }
+    ];
+
+    const LEVELS = [
+      {
+        min: 0,
+        max: 34,
+        image: "assets/level-0.svg",
+        name: "冷宫临时工",
+        tag: "你离龙椅还有一段护城河的距离。",
+        advice: [
+          ["先别登基", "目前更适合在宫门口观察局势，别一上来就批奏折。"],
+          ["补点基本功", "先练决策、责任感和预算意识，不然国库会先哭。"],
+          ["优势路线", "你可能适合做快乐王爷，少点 KPI，多点点心。"]
+        ]
+      },
+      {
+        min: 35,
+        max: 55,
+        image: "assets/level-1.svg",
+        name: "县令体验卡",
+        tag: "小地方能试试，大江山还得再等等。",
+        advice: [
+          ["先管一县", "从粮价、治安、修桥这种具体小事练起。"],
+          ["别太随缘", "遇事多查证、多收口，少靠灵光一闪。"],
+          ["可塑性有", "你不是没天赋，只是朝服还没穿顺。"]
+        ]
+      },
+      {
+        min: 56,
+        max: 70,
+        image: "assets/level-2.svg",
+        name: "太子试用期",
+        tag: "有点帝王相，但还会被奏折绊一跤。",
+        advice: [
+          ["能上桌了", "你已经能处理不少复杂局面，但稳定性还要加固。"],
+          ["少点摆烂", "勤政和克制是你的登基门槛，别让享乐把你拖下马。"],
+          ["继续修炼", "把聪明变成制度，把热情变成长线责任。"]
+        ]
+      },
+      {
+        min: 71,
+        max: 88,
+        image: "assets/level-3.svg",
+        name: "勤政小明君",
+        tag: "朝臣愿意上班，百姓也暂时不想写檄文。",
+        advice: [
+          ["基本稳了", "你能兼顾效率、民生和风险，是可持续型皇帝苗子。"],
+          ["别硬扛", "再勤政也要会授权，不然龙体先替江山倒下。"],
+          ["补强权谋", "善良要配边界，信任也要配审计。"]
+        ]
+      },
+      {
+        min: 89,
+        max: 100,
+        image: "assets/level-4.svg",
+        name: "天命大皇帝",
+        tag: "龙椅见了你都想自动调到人体工学模式。",
+        advice: [
+          ["可以登基", "你在决断、民心、勤政和克制上都很能打。"],
+          ["保持清醒", "高分不等于开挂，权力越大越要防自我膨胀。"],
+          ["史书预定", "只要别沉迷夜明珠和 108 道点心，年号应该挺耐看。"]
+        ]
+      }
+    ];
+
+    const EUNUCH_LEVEL = {
+      special: true,
+      image: "assets/eunuch.svg",
+      name: "奸猾小太监",
+      tag: "脑子很快、心眼很多，但龙椅还没坐上，宫斗技能先点满了。",
+      advice: [
+        ["算盘很响", "你很懂局势和人心缝隙，适合做幕后参谋，不适合直接喊朕。"],
+        ["补点正气", "权谋高不是坏事，但民心和勤政太低，容易把自己盘进冷宫。"],
+        ["登基路线", "少点试探，多点担当；少点小聪明，多点公开规则。"]
+      ]
+    };
+
+    const STORAGE_KEY = "emperorFitReports";
+    const storage = {
+      get(key) {
+        try {
+          return window.localStorage ? window.localStorage.getItem(key) : null;
+        } catch (error) {
+          return null;
+        }
+      },
+      set(key, value) {
+        try {
+          if (window.localStorage) window.localStorage.setItem(key, value);
+        } catch (error) {
+          /* Storage can be blocked in some local/private browser contexts. */
+        }
+      }
+    };
+    const pages = {
+      cover: document.getElementById("coverPage"),
+      question: document.getElementById("questionPage"),
+      complete: document.getElementById("completePage"),
+      loading: document.getElementById("loadingPage"),
+      result: document.getElementById("resultPage"),
+      report: document.getElementById("reportPage")
+    };
+
+    const AudioFX = {
+      ctx: null,
+      enabled: storage.get("emperorFitSound") !== "off",
+      init() {
+        if (!this.enabled) return false;
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) {
+          this.enabled = false;
+          syncSoundButton();
+          return false;
+        }
+        try {
+          if (!this.ctx) this.ctx = new AudioCtor();
+          if (this.ctx.state === "suspended") this.ctx.resume();
+          return true;
+        } catch (error) {
+          this.enabled = false;
+          syncSoundButton();
+          return false;
+        }
+      },
+      setEnabled(value) {
+        this.enabled = value;
+        storage.set("emperorFitSound", value ? "on" : "off");
+        syncSoundButton();
+      },
+      tone(freq, duration = .08, type = "sine", gain = .045, delay = 0) {
+        if (!this.enabled) return;
+        if (!this.init()) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const vol = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        vol.gain.setValueAtTime(0, now);
+        vol.gain.linearRampToValueAtTime(gain, now + .012);
+        vol.gain.exponentialRampToValueAtTime(.001, now + duration);
+        osc.connect(vol);
+        vol.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + .02);
+      },
+      swoop(from, to, duration = .16, gain = .05) {
+        if (!this.enabled) return;
+        if (!this.init()) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const vol = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(from, now);
+        osc.frequency.exponentialRampToValueAtTime(to, now + duration);
+        vol.gain.setValueAtTime(0, now);
+        vol.gain.linearRampToValueAtTime(gain, now + .018);
+        vol.gain.exponentialRampToValueAtTime(.001, now + duration);
+        osc.connect(vol);
+        vol.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + .02);
+      },
+      tap() {
+        this.tone(880, .055, "sine", .026);
+        this.tone(1320, .07, "triangle", .024, .038);
+      },
+      select() {
+        this.tone(988, .055, "sine", .035);
+        this.tone(1318, .07, "triangle", .032, .05);
+        this.tone(1760, .08, "sine", .024, .1);
+        if (navigator.vibrate) navigator.vibrate(12);
+      },
+      back() {
+        this.tone(740, .045, "sine", .024);
+        this.swoop(660, 440, .11, .028);
+      },
+      complete() {
+        [784, 988, 1318, 1568].forEach((freq, index) => this.tone(freq, .105, "sine", .038, index * .055));
+      },
+      reveal() {
+        [988, 1175, 1568, 1976].forEach((freq, index) => this.tone(freq, .13, "triangle", .042, index * .07));
+      },
+      copy() {
+        this.tone(1046, .05, "sine", .024);
+        this.tone(1568, .08, "triangle", .032, .055);
+      },
+      bleat() {
+        this.swoop(920, 620, .16, .035);
+        this.swoop(1040, 700, .14, .028);
+        this.tone(1320, .05, "sine", .02, .13);
+      }
+    };
+
+    let currentQuestion = 0;
+    let answers = [];
+    let activeQuestions = [];
+    let dimScores = freshScores();
+    let finalScore = 0;
+    let finalLevel = LEVELS[0];
+    let savedThisResult = false;
+
+    function freshScores() {
+      return Object.keys(DIMENSIONS).reduce((acc, key) => {
+        acc[key] = 0;
+        return acc;
+      }, {});
+    }
+
+    function showPage(name) {
+      Object.values(pages).forEach(page => page.classList.remove("active"));
+      pages[name].classList.add("active");
+    }
+
+    function stopButtonEvent(event) {
+      if (!event) return;
+      event.preventDefault();
+      if (event.stopPropagation) event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+    }
+
+    function startQuizFromButton(event) {
+      stopButtonEvent(event);
+      startTest();
+      return false;
+    }
+
+    function openReportsFromButton(event) {
+      stopButtonEvent(event);
+      openReports();
+      return false;
+    }
+
+    function openShareFromButton(event) {
+      stopButtonEvent(event);
+      openShare();
+      return false;
+    }
+
+    function syncSoundButton() {
+      const button = document.getElementById("soundBtn");
+      if (!button) return;
+      button.textContent = AudioFX.enabled ? "音效 开" : "音效 关";
+      button.classList.toggle("off", !AudioFX.enabled);
+      button.setAttribute("aria-pressed", String(AudioFX.enabled));
+    }
+
+    function createInkPop(x, y, count = 5) {
+      if (!x || !y) return;
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement("span");
+        const angle = (Math.PI * 2 * i) / count + Math.random() * .5;
+        const distance = 18 + Math.random() * 26;
+        dot.className = "ink-pop";
+        dot.style.left = `${x}px`;
+        dot.style.top = `${y}px`;
+        dot.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+        dot.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
+        document.body.appendChild(dot);
+        window.setTimeout(() => dot.remove(), 560);
+      }
+    }
+
+    function createBlessingPop(x, y, text = "咩准了") {
+      if (!x || !y) return;
+      const el = document.createElement("span");
+      el.className = "blessing-pop";
+      el.textContent = text;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      document.body.appendChild(el);
+      window.setTimeout(() => el.remove(), 840);
+    }
+
+    function createConfetti(x, y, count = 18) {
+      const colors = ["#ffbd4a", "#ef3d3d", "#5859e8", "#38a169", "#fff0bf"];
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement("span");
+        const angle = (Math.PI * 2 * i) / count + Math.random() * .55;
+        const distance = 70 + Math.random() * 120;
+        piece.className = "confetti";
+        piece.style.left = `${x}px`;
+        piece.style.top = `${y}px`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+        piece.style.setProperty("--dy", `${Math.sin(angle) * distance + 80}px`);
+        piece.style.setProperty("--rot", `${Math.round(Math.random() * 420 - 210)}deg`);
+        document.body.appendChild(piece);
+        window.setTimeout(() => piece.remove(), 980);
+      }
+    }
+
+    function bumpQuestionCard() {
+      const card = document.querySelector(".question-card");
+      if (!card) return;
+      card.classList.remove("bump");
+      void card.offsetWidth;
+      card.classList.add("bump");
+    }
+
+    function shuffleCopy(items) {
+      const copy = items.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function makeQuestionRun() {
+      const grouped = Object.keys(DIMENSIONS).reduce((acc, key) => {
+        acc[key] = shuffleCopy(QUESTIONS.filter(question => question.type === key));
+        return acc;
+      }, {});
+      const picked = [];
+      Object.keys(grouped).forEach(key => {
+        picked.push(...grouped[key].slice(0, 2));
+      });
+      const used = new Set(picked.map(question => question.text));
+      const extras = shuffleCopy(QUESTIONS.filter(question => !used.has(question.text))).slice(0, QUESTION_COUNT - picked.length);
+      return shuffleCopy(picked.concat(extras)).map(question => ({
+        ...question,
+        opts: shuffleCopy(question.options.map((option, originalIndex) => ({
+          ...option,
+          score: calibrateScore(option.score),
+          originalIndex
+        })))
+      }));
+    }
+
+    function calibrateScore(score) {
+      if (score >= 10) return 10;
+      if (score >= 7) return 5;
+      if (score >= 3) return 2;
+      return 0;
+    }
+
+    function buildDots() {
+      const dots = document.getElementById("dots");
+      dots.innerHTML = "";
+      activeQuestions.forEach(() => {
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dots.appendChild(dot);
+      });
+    }
+
+    function updateDots() {
+      document.querySelectorAll(".dot").forEach((dot, index) => {
+        dot.className = "dot" + (index < currentQuestion ? " done" : index === currentQuestion ? " current" : "");
+      });
+    }
+
+    function renderQuestion(index) {
+      currentQuestion = index;
+      const question = activeQuestions[index];
+      const dim = DIMENSIONS[question.type];
+      const pct = ((index + 1) / activeQuestions.length) * 100;
+
+      document.getElementById("qNum").textContent = `${String(index + 1).padStart(2, "0")} / ${activeQuestions.length}`;
+      const pill = document.getElementById("qPill");
+      pill.textContent = dim.label;
+      pill.style.background = dim.color + "33";
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("runner").style.left = `${pct}%`;
+      document.getElementById("questionText").textContent = question.text;
+      document.getElementById("questionHint").textContent = question.hint;
+      document.getElementById("prevBtn").disabled = index === 0;
+      document.getElementById("nextBtn").disabled = answers[index] === undefined;
+      updateDots();
+
+      const options = document.getElementById("options");
+      options.innerHTML = "";
+      question.opts.forEach((option, optionIndex) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        const selected = answers[index] && answers[index].originalIndex === option.originalIndex;
+        button.className = "option" + (selected ? " selected" : "");
+        button.style.animationDelay = `${optionIndex * 40}ms`;
+        button.innerHTML = `<span class="option-index">${optionIndex + 1}</span><span class="option-text">${option.text}</span>`;
+        button.addEventListener("click", event => selectOption(index, option, optionIndex, event));
+        options.appendChild(button);
+      });
+
+      showPage("question");
+    }
+
+    function selectOption(questionIndex, option, displayIndex, event) {
+      answers[questionIndex] = option;
+      recalcScores();
+      AudioFX.select();
+      bumpQuestionCard();
+      if (event) {
+        createInkPop(event.clientX, event.clientY, 7);
+        createBlessingPop(event.clientX, event.clientY - 12, option.score >= 7 ? "咩准了" : "朕再想想");
+      }
+      document.querySelectorAll(".option").forEach((item, index) => {
+        item.classList.toggle("selected", index === displayIndex);
+      });
+      document.getElementById("nextBtn").disabled = false;
+      window.setTimeout(() => {
+        if (questionIndex < activeQuestions.length - 1) renderQuestion(questionIndex + 1);
+        else showPage("complete");
+      }, 250);
+    }
+
+    function recalcScores() {
+      dimScores = freshScores();
+      answers.forEach((option, questionIndex) => {
+        if (!option) return;
+        const question = activeQuestions[questionIndex];
+        dimScores[question.type] += option.score;
+      });
+    }
+
+    function startTest() {
+      try { AudioFX.tap(); } catch (error) {}
+      activeQuestions = makeQuestionRun();
+      answers = [];
+      currentQuestion = 0;
+      finalScore = 0;
+      savedThisResult = false;
+      dimScores = freshScores();
+      buildDots();
+      renderQuestion(0);
+    }
+
+    function showLoading() {
+      AudioFX.complete();
+      showPage("loading");
+      const messages = ["翻阅你的御前档案...", "检查龙椅承重和民心库存...", "统计算盘响声分贝...", "核对早朝迟到记录...", "圣旨马上盖章"];
+      let progress = 0;
+      const fill = document.getElementById("loadingFill");
+      const pct = document.getElementById("loadingPct");
+      const text = document.getElementById("loadingText");
+      fill.style.width = "0%";
+      pct.textContent = "0%";
+      text.textContent = messages[0];
+      const timer = window.setInterval(() => {
+        progress += 4;
+        fill.style.width = `${progress}%`;
+        pct.textContent = `${progress}%`;
+        if (progress === 24) text.textContent = messages[1];
+        if (progress === 48) text.textContent = messages[2];
+        if (progress === 72) text.textContent = messages[3];
+        if (progress === 92) text.textContent = messages[4];
+        if (progress >= 100) {
+          window.clearInterval(timer);
+          window.setTimeout(showResult, 420);
+        }
+      }, 50);
+    }
+
+    function getDimPercents() {
+      const maxScores = freshScores();
+      const sourceQuestions = activeQuestions.length ? activeQuestions : QUESTIONS;
+      sourceQuestions.forEach(question => {
+        maxScores[question.type] += 10;
+      });
+      return Object.keys(DIMENSIONS).reduce((acc, key) => {
+        acc[key] = maxScores[key] ? Math.round((dimScores[key] / maxScores[key]) * 100) : 0;
+        return acc;
+      }, {});
+    }
+
+    function calculateFinalScore() {
+      recalcScores();
+      const dimPercents = getDimPercents();
+      const sum = Object.values(dimPercents).reduce((acc, value) => acc + value, 0);
+      return Math.round(sum / Object.keys(DIMENSIONS).length);
+    }
+
+    function getLevel(score) {
+      const dimPercents = getDimPercents();
+      if (
+        score >= 35 &&
+        dimPercents.cunning >= 80 &&
+        (dimPercents.people <= 55 || dimPercents.diligence <= 55)
+      ) {
+        return EUNUCH_LEVEL;
+      }
+      return LEVELS.find(level => score >= level.min && score <= level.max) || LEVELS[LEVELS.length - 1];
+    }
+
+    function showResult() {
+      finalScore = calculateFinalScore();
+      finalLevel = getLevel(finalScore);
+      renderResult();
+      saveReport();
+      showPage("result");
+      AudioFX.reveal();
+      const resultCard = document.querySelector(".result-card");
+      if (resultCard) {
+        resultCard.classList.remove("reveal-pop");
+        void resultCard.offsetWidth;
+        resultCard.classList.add("reveal-pop");
+      }
+      window.setTimeout(() => createInkPop(window.innerWidth / 2, Math.min(window.innerHeight * .28, 230), 12), 180);
+      window.setTimeout(() => createConfetti(window.innerWidth / 2, Math.min(window.innerHeight * .3, 240), finalLevel.name === "奸猾小太监" ? 24 : 18), 220);
+    }
+
+    function renderResult() {
+      document.getElementById("resultImg").src = finalLevel.image;
+      document.getElementById("resultName").textContent = finalLevel.name;
+      document.getElementById("resultTag").textContent = finalLevel.tag;
+
+      const ring = document.getElementById("scoreRing");
+      ring.style.strokeDashoffset = 502;
+      animateNumber(document.getElementById("scoreText"), 0, finalScore, 1000, value => `${value}%`);
+      window.setTimeout(() => {
+        ring.style.strokeDashoffset = 502 - (finalScore / 100) * 502;
+      }, 80);
+
+      const dimList = document.getElementById("dimList");
+      const dimPercents = getDimPercents();
+      dimList.innerHTML = "";
+      Object.keys(DIMENSIONS).forEach(key => {
+        const dim = DIMENSIONS[key];
+        const row = document.createElement("div");
+        row.className = "dim";
+        row.innerHTML = `
+          <div class="dim-top"><span>${dim.label}</span><span id="dim-${key}">0%</span></div>
+          <div class="bar"><div class="bar-fill" id="bar-${key}" style="background:${dim.color}"></div></div>
+        `;
+        dimList.appendChild(row);
+        window.setTimeout(() => {
+          document.getElementById(`bar-${key}`).style.width = `${dimPercents[key]}%`;
+          animateNumber(document.getElementById(`dim-${key}`), 0, dimPercents[key], 820, value => `${value}%`);
+        }, 180);
+      });
+
+      const adviceList = document.getElementById("adviceList");
+      adviceList.innerHTML = "";
+      finalLevel.advice.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "advice";
+        card.innerHTML = `<b>${item[0]}</b><p>${item[1]}</p>`;
+        adviceList.appendChild(card);
+      });
+
+      updateShareText();
+    }
+
+    function animateNumber(element, from, to, duration, formatter) {
+      const start = performance.now();
+      function step(now) {
+        const raw = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - raw, 3);
+        element.textContent = formatter(Math.round(from + (to - from) * eased));
+        if (raw < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function getReports() {
+      try {
+        return JSON.parse(storage.get(STORAGE_KEY) || "[]");
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveReport() {
+      if (savedThisResult) return;
+      const reports = getReports();
+      reports.unshift({
+        score: finalScore,
+        title: finalLevel.name,
+        tag: finalLevel.tag,
+        time: new Date().toLocaleString("zh-CN", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        })
+      });
+      storage.set(STORAGE_KEY, JSON.stringify(reports.slice(0, 12)));
+      savedThisResult = true;
+    }
+
+    function renderReports() {
+      const list = document.getElementById("reportList");
+      const reports = getReports();
+      if (!reports.length) {
+        list.innerHTML = `<div class="section empty">还没有圣旨。先做一次测试，让御前系统认识你。</div>`;
+        return;
+      }
+      list.innerHTML = "";
+      reports.forEach(report => {
+        const card = document.createElement("article");
+        card.className = "report-card";
+        card.innerHTML = `
+          <div class="report-top">
+            <div>
+              <div class="report-title">${report.title}</div>
+              <div class="report-time">${report.time}</div>
+            </div>
+            <div class="report-score">${report.score}%</div>
+          </div>
+          <div class="report-time">${report.tag}</div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function openReports() {
+      renderReports();
+      showPage("report");
+    }
+
+    function updateShareText() {
+      const hasResult = savedThisResult || finalScore > 0 || answers.length === activeQuestions.length;
+      const score = hasResult ? finalScore : 82;
+      const title = hasResult ? finalLevel.name : "勤政小明君";
+      const text = title === "奸猾小太监"
+        ? "系统说我不是皇帝，是奸猾小太监：龙椅没坐稳，算盘先打响了。"
+        : `我的皇帝适配度是 ${score}%，系统判定：${title}。快来测测你能不能坐稳龙椅。`;
+      document.getElementById("shareText").textContent = text;
+    }
+
+    async function shareNow() {
+      updateShareText();
+      const text = document.getElementById("shareText").textContent;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "你适不适合当皇帝？",
+            text,
+            url: window.location.href
+          });
+          closeShare();
+          return;
+        } catch (error) {
+          return;
+        }
+      }
+      copyShareText();
+    }
+
+    function copyShareText() {
+      const text = `${document.getElementById("shareText").textContent} ${window.location.href}`;
+      copyText(text).then(() => {
+        AudioFX.copy();
+        toast("分享文案已复制");
+        closeShare();
+      }).catch(() => toast("复制失败，请手动复制"));
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise((resolve, reject) => {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand("copy") ? resolve() : reject(new Error("copy failed"));
+        } catch (error) {
+          reject(error);
+        } finally {
+          textarea.remove();
+        }
+      });
+    }
+
+    function openShare() {
+      AudioFX.tap();
+      updateShareText();
+      document.getElementById("sharePopup").classList.add("active");
+    }
+
+    function closeShare() {
+      AudioFX.back();
+      document.getElementById("sharePopup").classList.remove("active");
+    }
+
+    function toast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      window.clearTimeout(el._timer);
+      el._timer = window.setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function preloadImages(paths) {
+      paths.forEach(path => {
+        const img = new Image();
+        img.src = path;
+      });
+    }
+
+    function closestClickable(target) {
+      if (!target) return null;
+      if (target.closest) return target.closest("button, .option");
+      let node = target;
+      while (node && node !== document) {
+        const tag = node.tagName ? node.tagName.toLowerCase() : "";
+        if (tag === "button" || (node.className && String(node.className).indexOf("option") !== -1)) return node;
+        node = node.parentNode;
+      }
+      return null;
+    }
+
+    document.addEventListener("pointerdown", event => {
+      const clickable = closestClickable(event.target);
+      if (!clickable) return;
+      try { AudioFX.init(); } catch (error) {}
+      if (!clickable.classList || !clickable.classList.contains("option")) {
+        try { AudioFX.tap(); } catch (error) {}
+      }
+      createInkPop(event.clientX, event.clientY, clickable.classList.contains("primary-btn") ? 8 : 4);
+    });
+
+    document.getElementById("soundBtn").addEventListener("click", () => {
+      AudioFX.setEnabled(!AudioFX.enabled);
+      if (AudioFX.enabled) AudioFX.complete();
+    });
+    document.getElementById("heroBtn").addEventListener("click", event => {
+      AudioFX.bleat();
+      createInkPop(event.clientX, event.clientY, 8);
+      createBlessingPop(event.clientX, event.clientY - 16, "咩！");
+      const hero = document.getElementById("heroImg");
+      hero.style.animation = "none";
+      hero.style.transform = "rotate(-4deg) scale(.98)";
+      window.clearTimeout(hero._timer);
+      hero._timer = window.setTimeout(() => {
+        hero.style.animation = "";
+        hero.style.transform = "";
+      }, 260);
+    });
+    document.getElementById("startBtn").addEventListener("click", startTest);
+    document.getElementById("historyBtn").addEventListener("click", openReports);
+    document.getElementById("historyBtn2").addEventListener("click", openReports);
+    document.getElementById("sampleShareBtn").addEventListener("click", openShare);
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      AudioFX.back();
+      if (currentQuestion > 0) renderQuestion(currentQuestion - 1);
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (answers[currentQuestion] === undefined) return;
+      AudioFX.tap();
+      if (currentQuestion < activeQuestions.length - 1) renderQuestion(currentQuestion + 1);
+      else showPage("complete");
+    });
+    document.getElementById("viewResultBtn").addEventListener("click", showLoading);
+    document.getElementById("restartBtn").addEventListener("click", startTest);
+    document.getElementById("resultBackBtn").addEventListener("click", () => { AudioFX.back(); showPage("cover"); });
+    document.getElementById("reportBackBtn").addEventListener("click", () => { AudioFX.back(); showPage("cover"); });
+    document.getElementById("shareBtn").addEventListener("click", openShare);
+    document.getElementById("shareNativeBtn").addEventListener("click", shareNow);
+    document.getElementById("copyBtn").addEventListener("click", copyShareText);
+    document.getElementById("closeShareBtn").addEventListener("click", closeShare);
+    document.getElementById("sharePopup").addEventListener("click", event => {
+      if (event.target.id === "sharePopup") closeShare();
+    });
+
+    syncSoundButton();
+    updateShareText();
+    const readyNote = document.getElementById("readyNote");
+    if (readyNote) readyNote.textContent = "题库已就绪，点击下方按钮开始答题。";
+    preloadImages([
+      "assets/yangdi-stage.svg",
+      "assets/emperor-loading.svg",
+      "assets/level-0.svg",
+      "assets/level-1.svg",
+      "assets/level-2.svg",
+      "assets/level-3.svg",
+      "assets/level-4.svg",
+      "assets/eunuch.svg"
+    ]);
+  </script>
+</body>
+</html>

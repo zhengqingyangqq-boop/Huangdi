@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" role="img" aria-label="奸猾小太监羊帝">
+  <rect width="260" height="260" fill="#fffaf0"/>
+  <g fill="none" stroke="#2d2421" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M55 218c14-50 41-76 75-76s61 26 75 76z" fill="#7b61ff"/>
+    <path d="M83 173c-14-31-4-59 23-73 18-9 49-9 67 0 27 14 37 42 23 73" fill="#ffdec9"/>
+    <path d="M72 107c6-30 30-51 60-51s55 20 62 49c-22-8-38-7-50 2-19 14-44 14-72 0z" fill="#fff"/>
+    <path d="M82 78l-20-22 30-14 17 23M179 78l20-22-30-14-17 23" fill="#b7afa8"/>
+    <path d="M88 48h84v28H88z" fill="#5b65ef"/>
+    <path d="M101 38h58" />
+    <path d="M106 122c7-7 15-8 24-2M151 122c5-7 12-8 21-2"/>
+    <path d="M116 151c13 6 28 2 43-11"/>
+    <circle cx="98" cy="139" r="11" fill="#ff928b" stroke="none"/>
+    <circle cx="164" cy="139" r="11" fill="#ff928b" stroke="none"/>
+    <path d="M84 176l-35 24M176 176l35 24"/>
+  </g>
+  <path d="M92 210h76v28H92z" fill="#f4c84a" stroke="#2d2421" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M104 222c18 10 34 10 52 0" stroke="#2d2421" stroke-width="6" fill="none"/>
+</svg>

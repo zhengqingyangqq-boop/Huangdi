@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" role="img" aria-label="转动的羊帝玉玺">
+  <rect width="220" height="220" fill="#fffaf0"/>
+  <g fill="none" stroke="#2d2421" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M50 158h120v36H50z" fill="#ef3d3d"/>
+    <path d="M65 158l14-74h62l14 74z" fill="#83c79c"/>
+    <path d="M85 84c0-24 50-24 50 0" fill="#dff6e7"/>
+    <path d="M83 118h54M91 139h38" stroke="#fffaf0"/>
+    <path d="M78 58l-16-17 24-11 13 19M142 58l16-17-24-11-13 19" fill="#b7afa8"/>
+    <path d="M86 48h48l-8 23H94z" fill="#f4c84a"/>
+    <path d="M86 48l12-14 14 14 11-13 11 13" fill="#f4c84a"/>
+    <circle cx="100" cy="93" r="5" fill="#2d2421"/>
+    <circle cx="120" cy="93" r="5" fill="#2d2421"/>
+  </g>
+</svg>
